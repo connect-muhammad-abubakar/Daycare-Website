@@ -1,0 +1,382 @@
+php for complete functions
+<!--<?php
+require_once 'config.php';
+
+// Handle meeting form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['book_meeting'])) {
+    $parent_name = sanitize_input($_POST['parentName']);
+    $child_info = sanitize_input($_POST['childInfo']);
+    $phone = sanitize_input($_POST['phone']);
+    $email = sanitize_input($_POST['email']);
+    $preferred_datetime = $_POST['preferredDateTime'];
+    $message = sanitize_input($_POST['message']);
+    
+    // Extract child name and age from child_info
+    $child_parts = explode(' ', $child_info);
+    $child_name = $child_parts[0];
+    $age = isset($child_parts[1]) ? $child_parts[1] : '';
+    
+    $stmt = $conn->prepare("INSERT INTO meetings (parent_name, child_name, age, contact, preferred_datetime, message) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssssss", $parent_name, $child_name, $age, $phone, $preferred_datetime, $message);
+    
+    if ($stmt->execute()) {
+        $meeting_success = true;
+    } else {
+        $meeting_error = "Failed to book meeting. Please try again.";
+    }
+    $stmt->close();
+}
+
+// Handle job application form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['apply_job'])) {
+    $name = sanitize_input($_POST['jobName']);
+    $email = sanitize_input($_POST['jobEmail']);
+    $phone = sanitize_input($_POST['jobPhone']);
+    $role_applied = sanitize_input($_POST['roleApplying']);
+    $message = sanitize_input($_POST['jobMessage']);
+    
+    $resume_path = null;
+    if (isset($_FILES['cvUpload']) && $_FILES['cvUpload']['error'] == 0) {
+        $upload_result = upload_file($_FILES['cvUpload'], ['pdf', 'doc', 'docx']);
+        if ($upload_result['success']) {
+            $resume_path = $upload_result['path'];
+        } else {
+            $job_error = $upload_result['message'];
+        }
+    }
+    
+    if (!isset($job_error)) {
+        $stmt = $conn->prepare("INSERT INTO job_applications (name, email, phone, role_applied, resume_path, message) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssss", $name, $email, $phone, $role_applied, $resume_path, $message);
+        
+        if ($stmt->execute()) {
+            $job_success = true;
+        } else {
+            $job_error = "Failed to submit application. Please try again.";
+        }
+        $stmt->close();
+    }
+}
+
+// Get trainers for display
+$trainers_query = "SELECT name, role, qualification, experience FROM users WHERE role = 'trainer' AND status = 'approved' ORDER BY name";
+$trainers_result = $conn->query($trainers_query);
+?>-->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Little Sprouts Daycare - A Safe, Fun & Loving Place for Your Child to Grow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-content">
+            <div class="logo">Little Sprouts Daycare</div>
+            <ul class="nav-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#programs">Programs</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#team">Our Team</a></li>
+                <li><a href="#book">Book a Meeting</a></li>
+                <li><a href="#jobs">Jobs</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="login.php">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="hero" class="section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>🌟 A Safe, Fun & Loving Place for Your Child to Grow</h1>
+                <p>At <strong>Little Sprouts Daycare</strong>, we provide a nurturing environment where children learn, play, and explore – while parents enjoy peace of mind.</p>
+                <div class="hero-ctas">
+                    <a href="#book" class="btn-primary">Book a Meeting</a>
+                    <a href="#programs" class="btn-secondary">Enroll Now</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="img/hero.jfif" alt="hero" class="hero-image-placeholder">
+            </div>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="about" class="content-section section">
+        <div class="container">
+            <h2 class="about-heading">About Little Sprouts</h2>
+            <div class="about-content">
+                <p>At Little Sprouts, we believe every child deserves a safe and caring space to explore their imagination, build confidence, and develop lifelong skills. Our mission is to support parents with professional childcare services, and to support children by nurturing creativity, social skills, and emotional growth.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Programs Section -->
+    <section id="programs" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Our Programs</h2>
+            <p class="section-subtitle">Programs designed for every stage of early childhood development.</p>
+            <div class="programs-grid">
+                <div class="program-card">
+                    <img src="img/Infants.jfif" alt="Infants" style="align-items: center;">
+                    <h3>Infants (6–18 months)</h3>
+                    <p>Gentle care, feeding, nap routines, sensory play, and close supervision.</p>
+                </div>
+                <div class="program-card">
+                    <img src="img/Toddlers.jfif" alt="Toddlers">
+                    <h3>Toddlers (18 months–3 years)</h3>
+                    <p>Play-based learning, motor skill activities, language development, and small-group interactions.</p>
+                </div>
+                <div class="program-card">
+                    <img src="img/Preschoolers.jfif" alt="Preschoolers">
+                    <h3>Preschoolers (3–5 years)</h3>
+                    <p>Early literacy & numeracy, storytelling, arts & crafts, social-emotional learning.</p>
+                </div>
+                <div class="program-card">
+                    <img src="img/After-School.jfif" alt="After-School">
+                    <h3>After-School Care (5–12 years)</h3>
+                    <p>Homework support, enrichment activities, and supervised play.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Take a peek inside</h2>
+            <p class="section-subtitle">Bright classrooms, safe play spaces, and smiling faces – our gallery tells the story of a happy day at Little Sprouts.</p>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-classroom">Classroom</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-playground">Playground</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-reading-corner">Reading Corner</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-art-activities">Art Activities</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-nap-time">Nap Time</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder-outdoor-fun">Outdoor Fun</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Meet our caring team</h2>
+            <p class="section-subtitle">Our staff are certified early childhood educators and experienced caregivers who treat every child with kindness, patience, and respect.</p>
+            <div class="team-grid">
+                <!--<?php if ($trainers_result && $trainers_result->num_rows > 0): ?>
+                    <?php while($trainer = $trainers_result->fetch_assoc()): ?>
+                        <div class="team-card">
+                            <div class="team-photo"><?php echo strtoupper(substr($trainer['name'], 0, 2)); ?></div>
+                            <h3><?php echo htmlspecialchars($trainer['name']); ?></h3>
+                            <p><?php echo htmlspecialchars($trainer['role']); ?></p>
+                            <p><?php echo htmlspecialchars($trainer['experience'] ?? 'Experienced educator'); ?></p>
+                        </div>
+                    <?php endwhile; ?>
+                <?php else: ?>-->
+                    <!-- Default team members when no trainers in database -->
+                    <div class="team-card">
+                        <div class="team-photo">SM</div>
+                        <h3>Sarah Miller</h3>
+                        <p>Lead Teacher</p>
+                        <p>5+ years childcare experience; certified in Early Childhood Education.</p>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-photo">JD</div>
+                        <h3>Jessica Davis</h3>
+                        <p>Infant Care Specialist</p>
+                        <p>7+ years childcare experience; certified in Early Childhood Education.</p>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-photo">MW</div>
+                        <h3>Michael Wilson</h3>
+                        <p>Activity Coordinator</p>
+                        <p>4+ years childcare experience; certified in Early Childhood Education.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- Book a Meeting Section -->
+    <section id="book" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Schedule a Visit</h2>
+            <p class="section-subtitle">Come meet our team, tour the facility, and ask questions. We'll help you find the right program for your child.</p>
+            <div class="form-container">
+                <?php if (isset($meeting_success)): ?>
+                    <div id="meetingSuccess" class="success-message" style="display: block;">
+                        Thank you! We've received your meeting request and will contact you within 24 hours to confirm your visit.
+                    </div>
+                <?php elseif (isset($meeting_error)): ?>
+                    <div class="error-message" style="display: block; background: #FEE2E2; color: #DC2626; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <?php echo $meeting_error; ?>
+                    </div>
+                <?php endif; ?>
+                
+                <form id="meetingForm" class="form-grid" method="POST" <?php echo isset($meeting_success) ? 'style="display: none;"' : ''; ?>>
+                    <div class="form-group">
+                        <label for="parentName">Parent Full Name</label>
+                        <input type="text" id="parentName" name="parentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="childInfo">Child's Name & Age</label>
+                        <input type="text" id="childInfo" name="childInfo" placeholder="e.g., Emma 4years" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="preferredDateTime">Preferred Date & Time</label>
+                        <input type="datetime-local" id="preferredDateTime" name="preferredDateTime" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="message">Message / Questions</label>
+                        <textarea id="message" name="message" placeholder="Tell us about your child and any questions you have..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit" name="book_meeting" class="btn-primary" style="width: 100%;">Book My Meeting</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Jobs Section -->
+    <section id="jobs" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Join Our Team</h2>
+            <p class="section-subtitle">We're always looking for passionate caregivers, teachers, and support staff who love working with children. If you're caring, qualified, and excited about early childhood growth – we want to meet you.</p>
+            <div class="form-container">
+                <?php if (isset($job_success)): ?>
+                    <div id="jobSuccess" class="success-message" style="display: block;">
+                        Thank you for your application! We've received your CV and will review it carefully. We'll be in touch within one week.
+                    </div>
+                <?php elseif (isset($job_error)): ?>
+                    <div class="error-message" style="display: block; background: #FEE2E2; color: #DC2626; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <?php echo $job_error; ?>
+                    </div>
+                <?php endif; ?>
+                
+                <form id="jobForm" class="form-grid" method="POST" enctype="multipart/form-data" <?php echo isset($job_success) ? 'style="display: none;"' : ''; ?>>
+                    <div class="form-group">
+                        <label for="jobName">Full Name</label>
+                        <input type="text" id="jobName" name="jobName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobEmail">Email</label>
+                        <input type="email" id="jobEmail" name="jobEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobPhone">Phone</label>
+                        <input type="tel" id="jobPhone" name="jobPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roleApplying">Role Applying For</label>
+                        <select id="roleApplying" name="roleApplying" required>
+                            <option value="">Select a role...</option>
+                            <option value="caregiver">Caregiver</option>
+                            <option value="trainer">Teacher</option>
+                            <option value="reception">Reception</option>
+                            <option value="kitchen">Kitchen</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="cvUpload">Upload CV (PDF)</label>
+                        <input type="file" id="cvUpload" name="cvUpload" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="jobMessage">Why you'd be great for this role</label>
+                        <textarea id="jobMessage" name="jobMessage" placeholder="Tell us about your experience and why you'd love to work with children..." required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit" name="apply_job" class="btn-primary" style="width: 100%;">Apply Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="content-section section">
+        <div class="container">
+            <h2 class="section-title">Get in touch</h2>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-details">
+                            <h3>Address</h3>
+                            <p>123 Sunshine Street, Green Valley</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-details">
+                            <h3>Phone</h3>
+                            <p>+1 (234) 567-890</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-details">
+                            <h3>Email</h3>
+                            <p>hello@littlesprouts.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">⏰</div>
+                        <div class="contact-details">
+                            <h3>Hours</h3>
+                            <p>Mon–Fri 7:00 AM – 6:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="map-placeholder">Interactive Map Coming Soon</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms</a>
+                <a href="#jobs">Careers</a>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link">f</a>
+                <a href="#" class="social-link">ig</a>
+                <a href="#" class="social-link">yt</a>
+            </div>
+            <p>&copy; 2025 Little Sprouts Daycare – All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
